@@ -192,6 +192,12 @@
 .ut-rail { display: none; }
 .ut-app.ut-with-rail { display: grid; grid-template-columns: minmax(0, 1fr) 5%; grid-template-rows: auto auto minmax(0, 1fr) auto auto auto; }
 .ut-app.ut-with-rail > *:not(.ut-rail):not(.ut-backdrop):not(.ut-sheet):not(.ut-kb) { grid-column: 1; }
+.ut-app.ut-with-rail .ut-header { grid-row: 1; }
+.ut-app.ut-with-rail .ut-chips { grid-row: 2; }
+.ut-app.ut-with-rail .ut-main { grid-row: 3; }
+.ut-app.ut-with-rail .ut-strip { grid-row: 4; }
+.ut-app.ut-with-rail .ut-keybar, .ut-app.ut-with-rail .ut-quickkeys { grid-row: 5; }
+.ut-app.ut-with-rail .ut-inputbar { grid-row: 6; }
 .ut-app.ut-with-rail .ut-rail {
   display: flex;
   flex-direction: column;
