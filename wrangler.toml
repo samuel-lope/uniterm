@@ -1,0 +1,7 @@
+name = "uniterm"
+main = "src/index.ts"
+compatibility_date = "2025-12-01"
+
+[[routes]]
+pattern = "uniterm.samuellopes.com.br"
+custom_domain = true
