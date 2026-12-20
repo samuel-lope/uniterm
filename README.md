@@ -13,8 +13,16 @@ aqui valha para os dois emuladores.
 
 ## Estado
 
-Esqueleto inicial (v0.1.0): Worker no ar servindo a página placeholder.
-A extração do terminal dos dois emuladores é o próximo passo.
+**v0.2.0** — componente pronto e demonstrável:
+
+- `public/v0.2.0/uniterm.js` + `uniterm.css`: o terminal (URLs imutáveis,
+  cache de 1 ano; os emuladores fixam a versão exata);
+- `/` é a página demo com uma máquina falsa, alternável entre os modos
+  `key` (DOS) e `line` (BASIC), sem precisar de nenhum emulador;
+- protocolo e API do componente em [PROTOCOL.md](PROTOCOL.md).
+
+Migrações dos emuladores (PRs separados, nesta ordem):
+msdos-8086 primeiro (terminal mais rico), basic-m6502 depois.
 
 ## Desenvolvimento
 
