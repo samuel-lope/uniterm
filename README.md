@@ -36,6 +36,12 @@ emulador correspondente.
   hospedados aqui, chamando as APIs dos emuladores); `/demo/` guarda a
   página demo com uma máquina falsa, alternável entre os modos `key`
   (DOS) e `line` (BASIC), sem precisar de nenhum emulador;
+- **sessão nova é cunhada pelo backend**: sem sessão na URL nem no
+  navegador, a página da máquina pede o id ao emulador
+  (`POST /api/session` no msdos, `POST /session` no basic — slug de
+  16 caracteres) antes de abrir o terminal; a geração local do
+  componente fica como reserva se o backend não responder. A ação
+  New Session do basic cunha pelo backend também;
 - protocolo e API do componente em [PROTOCOL.md](PROTOCOL.md).
 
 ## Desenvolvimento

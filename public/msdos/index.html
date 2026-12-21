@@ -68,6 +68,27 @@
     const API = "https://msdos.samuellopes.com.br";
     const $ = (id) => document.getElementById(id);
 
+    // Sessão nova é cunhada pelo backend (POST /api/session): se a URL
+    // já traz ?session= ou o navegador já guarda a chave da sessão, o
+    // componente a adota; senão, cunha antes de criar o terminal e
+    // reflete na URL — o componente adota e persiste. Se o backend
+    // não responder, o componente gera localmente (reserva).
+    async function ensureServerSession() {
+      try {
+        if (new URLSearchParams(location.search).get("session")) return;
+        const stored = localStorage.getItem("uniterm:session:v1") || "";
+        if (/^[\w-]+$/.test(stored)) return;
+        const r = await fetch(API + "/api/session", { method: "POST" });
+        if (!r.ok) return;
+        const j = await r.json();
+        if (j && j.sessionId) {
+          history.replaceState(null, "", "?session=" + encodeURIComponent(j.sessionId));
+        }
+      } catch { /* reserva local do componente */ }
+    }
+
+    await ensureServerSession();
+
     function stateView(s) {
       if (s.lastError) return { text: "ERR: " + s.lastError, level: "err", label: "ERROR" };
       if (s.halted) return { text: "HALTED", level: "err", label: "HALTED" };
