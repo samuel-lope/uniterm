@@ -19,8 +19,13 @@ emulador correspondente.
 
 ## Estado
 
-**v0.3.0** — terminal de verdade:
+**v0.4.0** — terminal de verdade:
 
+- **correção dos cursores fantasmas** (a linha onde o cursor pousou
+  guardava o bloco para sempre) e **colunas responsivas**: abaixo de
+  640px a grade usa 40 colunas, a fonte cresce e a tela ocupa o
+  retrato do celular; o conteúdo é re-envelopado ao cruzar o
+  breakpoint. No desktop, 80×25 como sempre;
 - **grade fixa 80×25** com cursor na posição real e interpretação do
   fluxo (CR, LF/ONLCR, BS, ESC[2J, ESC[H, scrollback); a fonte se ajusta
   à grade na área disponível, igual em qualquer tela;
