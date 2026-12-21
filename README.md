@@ -8,6 +8,12 @@ terminal dos dois projetos: renderização da tela texto, cursor, teclado físic
 e virtual (mobile), temas e acessórios de sessão — para que uma melhoria feita
 aqui valha para os dois emuladores.
 
+Desde a centralização do acesso, o uniterm também é **o único terminal** dos
+dois emuladores: as aplicações deles guardam só a documentação (Swagger) e as
+APIs, e as páginas de máquina vivem aqui — `/` escolhe a máquina, `/msdos/` e
+`/basic/` abrem o terminal de cada uma, conectando direto no backend do
+emulador correspondente.
+
 - Produção: https://uniterm.samuellopes.com.br
 - Saúde: https://uniterm.samuellopes.com.br/health
 
@@ -25,8 +31,11 @@ aqui valha para os dois emuladores.
   hospedeiro); no modo `line` a edição da linha é dentro da grade;
 - `public/v0.3.0/uniterm.js` + `uniterm.css` (URLs imutáveis, cache de
   1 ano; a v0.2.0 continua publicada para as páginas que a fixaram);
-- `/` é a página demo com uma máquina falsa, alternável entre os modos
-  `key` (DOS) e `line` (BASIC), sem precisar de nenhum emulador;
+- `/` é a página de escolha da máquina; `/msdos/` e `/basic/` são os
+  terminais reais (telemetria do 8086, painéis Flash/Settings do 6502
+  hospedados aqui, chamando as APIs dos emuladores); `/demo/` guarda a
+  página demo com uma máquina falsa, alternável entre os modos `key`
+  (DOS) e `line` (BASIC), sem precisar de nenhum emulador;
 - protocolo e API do componente em [PROTOCOL.md](PROTOCOL.md).
 
 ## Desenvolvimento

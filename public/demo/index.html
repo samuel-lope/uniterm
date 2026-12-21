@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>uniterm — demo</title>
+<link rel="stylesheet" href="/v0.3.0/uniterm.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #070b09; }
+  body { display: flex; flex-direction: column; height: 100dvh; }
+  #demoBar { flex: none; }
+  #demoBar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    padding: 8px 12px; background: #0d1410; color: #7aa384;
+    font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px;
+    border-bottom: 1px solid #1e3326;
+  }
+  #demoBar b { color: #a6ffba; }
+  #demoBar button {
+    background: #102016; color: #33ff66; border: 1px solid #1e3326;
+    border-radius: 6px; padding: 5px 10px; font-family: inherit; font-size: 12px; cursor: pointer;
+  }
+  #demoBar button.on { border-color: #33ff66; background: #173021; }
+  #app { flex: 1; min-height: 0; }
+  #app .ut-app { height: 100%; }
+</style>
+</head>
+<body>
+<div id="demoBar">
+  <span><b>uniterm v0.3.0</b> · demo com máquina falsa (sem servidor)</span>
+  <span style="flex:1"></span>
+  <span>modo:</span>
+  <button id="modeKey" class="on" type="button">key (DOS)</button>
+  <button id="modeLine" type="button">line (BASIC)</button>
+</div>
+<div id="app"></div>
+
+<script type="module">
+import { createUniterm } from "/v0.3.0/uniterm.js";
+
+// Maquina falsa: simula um prompt DOS (modo key, com eco tecla a tecla)
+// ou um BASIC (modo line) so para exercitar o componente.
+class FakeMachine {
+  constructor(mode, emit) {
+    this.mode = mode;
+    this.emit = emit;
+    this.line = "";
+    this.cycles = 0;
+  }
+  status() {
+    return {
+      cs: "F000", ip: "0100", cycles: this.cycles,
+      waitingForInput: true, halted: false,
+    };
+  }
+  boot() {
+    if (this.mode === "key") {
+      this.emit({ type: "init", output: "uniterm demo machine (fake)\r\n\r\nC:\\>", status: this.status() });
+    } else {
+      this.emit({ type: "ready", sessionId: "demo", memoryKb: 32, clockHz: 1000000 });
+    }
+  }
+  frame(f) {
+    if (f.type === "key") {
+      this.cycles += 37;
+      if (f.ascii === 0x0d) { this.execLine(); return; }
+      if (f.ascii === 0x08) {
+        if (this.line.length) { this.line = this.line.slice(0, -1); this.out("\x08 \x08"); }
+        return;
+      }
+      if (f.ascii === 0x03) { this.line = ""; this.out("^C\r\nC:\\>"); return; }
+      if (f.ascii >= 0x20 && f.ascii < 0x7f) {
+        const ch = String.fromCharCode(f.ascii);
+        this.line += ch;
+        this.out(ch);
+      }
+      this.emit({ type: "status", status: this.status() });
+      return;
+    }
+    if (f.type === "input") {
+      // Modo key: texto (chips, historico, paste). Eco simples + execucao.
+      if (this.mode === "key") {
+        for (const ch of f.data) {
+          if (ch === "\r") { this.execLine(); }
+          else if (ch === "\x08") { if (this.line.length) { this.line = this.line.slice(0, -1); this.out("\x08 \x08"); } }
+          else { this.line += ch; this.out(ch); }
+        }
+        return;
+      }
+      // Modo line: a linha chega inteira (o eco e local, na grade).
+      const line = f.data.replace(/\r$/, "");
+      this.execBasic(line);
+      return;
+    }
+    if (f.type === "control") {
+      if (f.name === "reset") {
+        this.line = "";
+        this.cycles = 0;
+        this.boot();
+      }
+      return;
+    }
+    if (f.type === "ping") this.emit({ type: "pong", status: this.status() });
+  }
+  out(s) { this.emit({ type: "output", output: s, status: this.status() }); }
+  execLine() {
+    const cmd = this.line.trim().toUpperCase();
+    this.line = "";
+    let resp = "";
+    if (cmd === "DIR") resp = " README   TXT      212\r\n HELLO    COM       81\r\n TBASIC   COM     3644\r\n 3 File(s)\r\n";
+    else if (cmd === "VER") resp = " MS-DOS Version 1.25 (fake)\r\n";
+    else if (cmd === "HELP") resp = " DIR VER HELP CLS\r\n";
+    else if (cmd === "CLS") { this.out("\r\n\x1b[2J\x1b[HC:\\>"); return; }
+    else if (cmd) resp = " Bad command or file name\r\n";
+    this.out("\r\n" + resp + "C:\\>");
+  }
+  execBasic(line) {
+    const cmd = line.trim().toUpperCase();
+    let resp = "OK\r\n";
+    const m = cmd.match(/^PRINT\s+(.+)$/);
+    if (m) {
+      try {
+        const v = Function("return (" + m[1].replace(/;/g, ",") + ")")();
+        resp = " " + v + " \r\nOK\r\n";
+      } catch { resp = "?SYNTAX ERROR\r\nOK\r\n"; }
+    } else if (cmd === "RUN") resp = "OLA, SAMUEL!\r\nOK\r\n";
+    else if (cmd === "LIST") resp = "10 PRINT \"OLA, SAMUEL!\"\r\nOK\r\n";
+    this.out(resp);
+  }
+}
+
+function fakeTransport(mode) {
+  return (sessionId, handlers) => {
+    const machine = new FakeMachine(mode, (msg) => handlers.onMessage(JSON.stringify(msg)));
+    const t = {
+      send: (s) => { try { machine.frame(JSON.parse(s)); } catch {} },
+      close: () => {},
+      isOpen: () => true,
+    };
+    setTimeout(() => { handlers.onOpen(); machine.boot(); }, 60);
+    return t;
+  };
+}
+
+let current = null;
+function start(mode) {
+  document.getElementById("app").innerHTML = "";
+  document.getElementById("modeKey").classList.toggle("on", mode === "key");
+  document.getElementById("modeLine").classList.toggle("on", mode === "line");
+  const common = {
+    mount: "#app",
+    sessionParam: null,
+    transportFactory: fakeTransport(mode),
+    panels: [
+      {
+        id: "info", title: "INFO (painel hospedado)",
+        render: (bodyEl) => {
+          bodyEl.innerHTML = "<p style='margin:0'>Painel de exemplo do hospedeiro. " +
+            "No basic-m6502 aqui entra o Flash; no msdos-8086, a telemetria completa.</p>";
+        },
+      },
+    ],
+    actions: [
+      { id: "reset", label: "Reset", danger: true, onAction: (t) => t.control("reset") },
+      { id: "info", label: "Info", panel: "info" },
+      { id: "docs", label: "Docs", href: "https://github.com/samuel-lope/uniterm" },
+    ],
+    onMeta: (msg) => {
+      const s = msg.status || msg;
+      if (s && s.cycles !== undefined) {
+        return {
+          strip: [["CS:IP", s.cs + ":" + s.ip], ["CYCLES", s.cycles]],
+          state: { text: s.waitingForInput ? "READY" : "RUNNING", level: "ok" },
+          sheet: [["CS:IP", s.cs + ":" + s.ip], ["CYCLES", s.cycles], ["ESTADO", s.waitingForInput ? "READY" : "RUNNING"]],
+          header: "· fake · " + s.cycles + " cyc",
+        };
+      }
+      return {};
+    },
+  };
+  if (mode === "key") {
+    current = createUniterm(Object.assign({}, common, {
+      mode: "key",
+      title: "MS-DOS 8086 · demo",
+      columns: 80,
+      chips: [
+        { label: "DIR", text: "DIR\r" },
+        { label: "VER", text: "VER\r" },
+        { label: "HELP", text: "HELP\r" },
+        { label: "CLS", text: "CLS\r" },
+      ],
+    }));
+  } else {
+    current = createUniterm(Object.assign({}, common, {
+      mode: "line",
+      title: "MOS 6502 · BASIC · demo",
+      upperCase: true,
+      placeholder: "PRINT 2+2",
+      scanlines: true,
+      readyText: (msg) => "\n[session '" + (msg.sessionId || "demo") + "' ready]\nOK\n",
+      quickKeys: [
+        { label: "RUN", exec: "RUN" },
+        { label: "LIST", exec: "LIST" },
+        { label: "Ctrl+C", ctrl: "\x03" },
+        { label: "↑", hist: -1 },
+        { label: "↓", hist: 1 },
+        { label: '"', insert: '"' },
+        { label: ";", insert: ";" },
+        { label: "=", insert: "=" },
+      ],
+    }));
+  }
+}
+
+document.getElementById("modeKey").addEventListener("click", () => start("key"));
+document.getElementById("modeLine").addEventListener("click", () => start("line"));
+start("key");
+</script>
+</body>
+</html>
