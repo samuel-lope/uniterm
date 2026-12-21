@@ -1,7 +1,30 @@
 # uniterm — protocolo e API do componente
 
-Versão atual: **v0.2.0** (`/v0.2.0/uniterm.js` + `/v0.2.0/uniterm.css`,
+Versão atual: **v0.3.0** (`/v0.3.0/uniterm.js` + `/v0.3.0/uniterm.css`,
 imutáveis; os hospedeiros fixam a versão exata).
+
+## Tela: grade de caracteres (v0.3.0)
+
+O terminal renderiza uma **grade fixa** (padrão 80×25) com cursor na
+posição real — não um fluxo de texto. O fluxo da máquina é interpretado:
+`CR` volta à coluna 0, `LF` desce a linha e volta à coluna 0 (ONLCR, como
+nos terminais seriais), `BS` recua o cursor sem apagar, `ESC[2J` limpa a
+grade e `ESC[H` leva o cursor ao início. Linhas que rolam para fora da
+grade vão para o scrollback (padrão 300 linhas). A fonte é calculada para
+a grade caber na área disponível (largura e altura), sem ajuste manual.
+
+No modo `line`, a edição da linha acontece dentro da grade (eco local,
+setas, Home/End, Backspace/Delete, histórico com ↑/↓, Ctrl+C) e a linha é
+enviada inteira no Enter. No modo `key`, a máquina faz o eco.
+
+## Sessão gerada pelo terminal (v0.3.0)
+
+Se a URL não trouxer uma sessão nomeada (`?session=` ou `/slug`), o
+terminal **gera** a chave da sessão (12 caracteres aleatórios), guarda em
+`localStorage` (`uniterm:session:v1`) e atualiza a URL para refleti-la —
+cada visitante tem a própria sessão (e o próprio disco, nos emuladores).
+`term.newSession()` gera uma chave nova; `term.switchSession(id)` abre
+uma sessão nomeada e a torna a corrente.
 
 ## Protocolo WebSocket (JSON nos dois sentidos)
 

@@ -13,16 +13,21 @@ aqui valha para os dois emuladores.
 
 ## Estado
 
-**v0.2.0** — componente pronto e demonstrável:
+**v0.3.0** — terminal de verdade:
 
-- `public/v0.2.0/uniterm.js` + `uniterm.css`: o terminal (URLs imutáveis,
-  cache de 1 ano; os emuladores fixam a versão exata);
+- **grade fixa 80×25** com cursor na posição real e interpretação do
+  fluxo (CR, LF/ONLCR, BS, ESC[2J, ESC[H, scrollback); a fonte se ajusta
+  à grade na área disponível, igual em qualquer tela;
+- **sessão gerada pelo terminal**: sem sessão nomeada na URL, o
+  componente gera a chave, guarda no navegador e a usa nas conexões —
+  cada visitante com sua máquina e seu disco;
+- moldura única (tema e layout do componente, sem variação por
+  hospedeiro); no modo `line` a edição da linha é dentro da grade;
+- `public/v0.3.0/uniterm.js` + `uniterm.css` (URLs imutáveis, cache de
+  1 ano; a v0.2.0 continua publicada para as páginas que a fixaram);
 - `/` é a página demo com uma máquina falsa, alternável entre os modos
   `key` (DOS) e `line` (BASIC), sem precisar de nenhum emulador;
 - protocolo e API do componente em [PROTOCOL.md](PROTOCOL.md).
-
-Migrações dos emuladores (PRs separados, nesta ordem):
-msdos-8086 primeiro (terminal mais rico), basic-m6502 depois.
 
 ## Desenvolvimento
 

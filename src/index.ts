@@ -9,7 +9,7 @@
 // Os emuladores referenciam uma versao exata dos assets; publicar uma
 // versao nova nunca altera uma versao ja publicada.
 
-const VERSION = "0.2.0";
+const VERSION = "0.3.0";
 
 interface Env {
   ASSETS: { fetch: (request: Request) => Promise<Response> };
