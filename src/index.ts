@@ -1,7 +1,10 @@
 // uniterm — terminal compartilhado dos emuladores basic-m6502 e msdos-8086.
 //
 // O Worker serve:
-//   /                      pagina demo (maquina falsa, modos key e line)
+//   /                      pagina de escolha da maquina
+//   /msdos/ e /basic/      terminais reais (conectam nos backends dos
+//                          emuladores, que guardam so API + documentacao)
+//   /demo/                 pagina demo (maquina falsa, modos key e line)
 //   /v<versao>/uniterm.js  componente (ES module) — imutavel por versao
 //   /v<versao>/uniterm.css tema/layout — imutavel por versao
 //   /health                sonda de saude
