@@ -1,9 +1,9 @@
 # uniterm — protocolo e API do componente
 
-Versão atual: **v0.3.0** (`/v0.3.0/uniterm.js` + `/v0.3.0/uniterm.css`,
+Versão atual: **v0.4.0** (`/v0.4.0/uniterm.js` + `/v0.4.0/uniterm.css`,
 imutáveis; os hospedeiros fixam a versão exata).
 
-## Tela: grade de caracteres (v0.3.0)
+## Tela: grade de caracteres (v0.3.0; colunas responsivas na v0.4.0)
 
 O terminal renderiza uma **grade fixa** (padrão 80×25) com cursor na
 posição real — não um fluxo de texto. O fluxo da máquina é interpretado:
@@ -12,6 +12,15 @@ nos terminais seriais), `BS` recua o cursor sem apagar, `ESC[2J` limpa a
 grade e `ESC[H` leva o cursor ao início. Linhas que rolam para fora da
 grade vão para o scrollback (padrão 300 linhas). A fonte é calculada para
 a grade caber na área disponível (largura e altura), sem ajuste manual.
+
+**Colunas responsivas (v0.4.0):** abaixo do `breakpoint` (padrão 640px
+de largura), a grade usa `columnsNarrow` (padrão **40 colunas**) — a
+fonte cresce (≈16px num celular de 390px) e a tela ocupa o retrato. Ao
+cruzar o breakpoint (girar o aparelho, redimensionar), o conteúdo
+(scrollback + grade) é re-envelopado na nova largura. A v0.4.0 também
+corrige os **cursores fantasmas**: uma linha que ainda contém o bloco
+do cursor de uma posição antiga é sempre redesenhada (antes, ela só
+era redesenhada quando o texto mudava, e o bloco ficava para sempre).
 
 No modo `line`, a edição da linha acontece dentro da grade (eco local,
 setas, Home/End, Backspace/Delete, histórico com ↑/↓, Ctrl+C) e a linha é
