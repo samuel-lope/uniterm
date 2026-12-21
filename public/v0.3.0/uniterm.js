@@ -113,6 +113,12 @@ export class Uniterm {
     this.histIdx = -1;
     // Modo line: editor dentro da grade
     this.edit = null;
+    // Supressao do eco da maquina: a linha enviada e ecoada de volta pela
+    // maquina (o BASIC serial ecoa a linha executada); como a edicao ja
+    // ecoou localmente, o eco identico no inicio da resposta e descartado.
+    this.pendingEcho = null;
+    this.echoHeld = "";
+    this.echoSwallowNl = false;
 
     this.buildDom();
     this.measureCharRatio();
@@ -524,12 +530,15 @@ export class Uniterm {
     switch (msg.type) {
       case "init":
       case "reset":
+        this.pendingEcho = null;
+        this.echoHeld = "";
+        this.echoSwallowNl = false;
         this.hardClear();
         this.writeOutput(msg.output || "");
         this.dispatchMeta(msg);
         break;
       case "output":
-        this.writeOutput(msg.output || "");
+        this.writeOutput(this.filterEcho(msg.output || ""));
         this.dispatchMeta(msg);
         break;
       case "ready": {
@@ -1009,7 +1018,43 @@ export class Uniterm {
     this.edit = null;
     const line = this.cfg.upperCase ? raw.toUpperCase() : raw;
     this.renderScreen(false);
+    if (line.length > 0) {
+      this.pendingEcho = line;
+      this.echoHeld = "";
+      this.echoSwallowNl = false;
+    }
     this.sendText(line + "\r");
+  }
+
+  filterEcho(t) {
+    if (this.echoSwallowNl) {
+      this.echoSwallowNl = false;
+      if (t.startsWith("\r\n")) t = t.slice(2);
+      else if (t.startsWith("\n")) t = t.slice(1);
+      if (!t) return "";
+    }
+    if (this.pendingEcho === null || this.pendingEcho === undefined) return t;
+    const p = this.pendingEcho;
+    if (t.startsWith(p)) {
+      this.pendingEcho = null;
+      let rest = t.slice(p.length);
+      if (rest.startsWith("\r\n")) rest = rest.slice(2);
+      else if (rest.startsWith("\n")) rest = rest.slice(1);
+      return rest;
+    }
+    if (t.length > 0 && p.startsWith(t)) {
+      this.echoHeld += t;
+      this.pendingEcho = p.slice(t.length);
+      if (this.pendingEcho === "") {
+        this.pendingEcho = null;
+        this.echoSwallowNl = true;
+      }
+      return "";
+    }
+    const out = this.echoHeld + t;
+    this.echoHeld = "";
+    this.pendingEcho = null;
+    return out;
   }
 
   editHistory(dir) {
